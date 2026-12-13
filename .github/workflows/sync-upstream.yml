@@ -2,7 +2,7 @@ name: Upstream Sync
 
 permissions:
   contents: write
-  workflows: write
+  # 工作流文件变更由有 workflow 权限的仓库 Secret SYNC_PAT 推送。
   actions: write
   issues: write
 
@@ -31,6 +31,7 @@ jobs:
       - name: Checkout target repo
         uses: actions/checkout@v6
         with:
+          token: ${{ secrets.SYNC_PAT != '' && secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
           ref: main
           fetch-depth: 0
 
@@ -51,7 +52,7 @@ jobs:
           upstream_sync_repo: MarSeventh/CloudFlare-ImgBed
           upstream_sync_branch: main
           target_sync_branch: main
-          target_repo_token: ${{ secrets.GITHUB_TOKEN }}
+          target_repo_token: ${{ secrets.SYNC_PAT != '' && secrets.SYNC_PAT || secrets.GITHUB_TOKEN }}
           test_mode: false
 
       - name: Complete breaking update notices
